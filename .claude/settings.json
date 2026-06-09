@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd /home/daniel/PycharmProjects/claudecodetest && git add -A && (git diff --cached --quiet || (git commit -m \"snapshot: $(date '+%Y-%m-%d %H:%M') — auto-saved\" && git push))"
+          }
+        ]
+      }
+    ]
+  }
+}

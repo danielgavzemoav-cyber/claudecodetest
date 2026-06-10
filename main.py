@@ -1,16 +1,25 @@
-# This is a sample Python script.
+# MIL Tool entry point — see mil_tool.ipynb for the full Colab notebook.
+# Local smoke-test: verifies the model and patch pipeline build correctly.
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
-
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+import torch
+from mil_tool_local import GatedAttentionMIL, PatchExtractor, CONFIG
 
 
-# Press the green button in the gutter to run the script.
+def smoke_test():
+    model = GatedAttentionMIL(CONFIG['feature_dim'], CONFIG['hidden_dim'])
+    model.eval()
+
+    # Simulate one bag: 8 images × 16 patches = 128 instances of 8×8 RGB patches
+    dummy_patches = torch.randn(128, 3, 8, 8)
+
+    with torch.no_grad():
+        logit, attn = model(dummy_patches)
+
+    print(f"Logit      : {logit.item():.4f}")
+    print(f"Attn shape : {attn.shape}  (should be 128)")
+    print(f"Attn sum   : {attn.sum().item():.4f}  (should be ≈1.0)")
+    print("Smoke test passed.")
+
+
 if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+    smoke_test()

@@ -42,6 +42,25 @@ fix: correct Y
 refactor: simplify Z
 ```
 
-## Project state
+## Project structure
 
-New project — no test framework, linter, or build tooling configured yet.
+| File | Purpose |
+|---|---|
+| `mil_tool.ipynb` | Main deliverable — run this in Google Colab (Runtime → GPU) |
+| `mil_tool_local.py` | Shared model definitions (`GatedAttentionMIL`, `PatchExtractor`, `CONFIG`) |
+| `main.py` | Local smoke test — verifies the model builds and forward-passes cleanly |
+
+## MIL architecture
+
+- **Model**: Gated Attention MIL (ABMIL, Ilse et al. 2018) — gated attention (`tanh × sigmoid`) is more robust to similar-looking instances than standard attention
+- **Patch pipeline**: each image → `grid × grid` non-overlapping patches → `PatchEncoder` CNN → L2-normalized features → attention aggregation → bag classifier
+- **Similar-object handling**: L2 normalization + gated attention (two branches must agree) + patch granularity
+- **Demo dataset**: CIFAR-10 bags, target class = truck (class 9, visually similar to automobile — class 1)
+- **Split**: 80/20 stratified train/test
+
+## Running locally (smoke test)
+
+```bash
+source .venv/bin/activate
+python main.py
+```
